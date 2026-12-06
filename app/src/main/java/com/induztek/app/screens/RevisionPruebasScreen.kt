@@ -72,7 +72,7 @@ fun RevisionPruebasScreen(
     val pruebasFiltradas = if (uiState.filtroEstado == "TODAS") {
         uiState.pruebas
     } else {
-        uiState.pruebas.filter { it.estadoProtocolo == uiState.filtroEstado }
+        uiState.pruebas.filter { it.estadoProtocolo.orEmpty() == uiState.filtroEstado }
     }
 
     Scaffold(
@@ -148,20 +148,30 @@ fun RevisionPruebasScreen(
     }
 
     uiState.pruebaSeleccionada?.let { prueba ->
+        val textoEmpresa = when {
+            !prueba.nombreEmpresa.isNullOrBlank() -> prueba.nombreEmpresa
+            prueba.empresaId != null -> "Empresa #${prueba.empresaId}"
+            else -> null
+        }
+
         AlertDialog(
             onDismissRequest = { viewModel.onCerrarDetalle() },
             title = { Text("Detalle de Prueba #${prueba.idProtocolo}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
-                    val etiquetaEquipo = prueba.codigoEquipo.ifBlank { "#${prueba.idEquipo}" }
-                    val etiquetaTecnico = prueba.nombreTecnico.ifBlank { "#${prueba.idUsuarioTecnico}" }
+                    val etiquetaEquipo = prueba.codigoEquipo.orEmpty().ifBlank { "#${prueba.idEquipo}" }
+                    val etiquetaTecnico = prueba.nombreTecnico.orEmpty().ifBlank { "#${prueba.idUsuarioTecnico}" }
+                    val estadoTexto = prueba.estadoProtocolo.orEmpty().ifBlank { "PENDIENTE_APROBACION" }
 
                     Text("Tipo: ${prueba.tipoPrueba}", style = MaterialTheme.typography.bodyMedium)
                     Text("Medición: ${prueba.valorMedicion}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Equipo: $etiquetaEquipo | Estado: ${prueba.estadoProtocolo}", style = MaterialTheme.typography.bodySmall)
+                    Text("Equipo: $etiquetaEquipo | Estado: $estadoTexto", style = MaterialTheme.typography.bodySmall)
+                    textoEmpresa?.let { empresa ->
+                        Text("Empresa: $empresa", style = MaterialTheme.typography.bodySmall)
+                    }
                     Text("Técnico: $etiquetaTecnico | Fecha: ${prueba.fechaHora}", style = MaterialTheme.typography.bodySmall)
 
-                    if (prueba.observaciones.isNotBlank()) {
+                    if (!prueba.observaciones.isNullOrBlank()) {
                         Text("Observaciones: ${prueba.observaciones}", style = MaterialTheme.typography.bodySmall)
                     }
 
@@ -182,7 +192,7 @@ fun RevisionPruebasScreen(
                         )
                     }
 
-                    if (esIngeniero && prueba.estadoProtocolo == "PENDIENTE_APROBACION") {
+                    if (esIngeniero && estadoTexto == "PENDIENTE_APROBACION") {
                         OutlinedTextField(
                             value = uiState.motivoRechazo,
                             onValueChange = { viewModel.onMotivoRechazoCambia(it) },
@@ -199,7 +209,8 @@ fun RevisionPruebasScreen(
                 }
             },
             confirmButton = {
-                if (esIngeniero && prueba.estadoProtocolo == "PENDIENTE_APROBACION") {
+                val estadoTexto = prueba.estadoProtocolo.orEmpty().ifBlank { "PENDIENTE_APROBACION" }
+                if (esIngeniero && estadoTexto == "PENDIENTE_APROBACION") {
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
                         OutlinedButton(
                             onClick = { viewModel.rechazarPrueba(prueba, idUsuarioIngeniero) },
@@ -233,8 +244,14 @@ private fun TarjetaPruebaRevision(
     onRevisar: () -> Unit,
     onAprobarDirecto: () -> Unit
 ) {
-    val etiquetaEquipo = prueba.codigoEquipo.ifBlank { "#${prueba.idEquipo}" }
-    val etiquetaTecnico = prueba.nombreTecnico.ifBlank { "#${prueba.idUsuarioTecnico}" }
+    val etiquetaEquipo = prueba.codigoEquipo.orEmpty().ifBlank { "#${prueba.idEquipo}" }
+    val etiquetaTecnico = prueba.nombreTecnico.orEmpty().ifBlank { "#${prueba.idUsuarioTecnico}" }
+    val estadoTexto = prueba.estadoProtocolo.orEmpty().ifBlank { "PENDIENTE_APROBACION" }
+    val textoEmpresa = when {
+        !prueba.nombreEmpresa.isNullOrBlank() -> prueba.nombreEmpresa
+        prueba.empresaId != null -> "Empresa #${prueba.empresaId}"
+        else -> null
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -249,9 +266,16 @@ private fun TarjetaPruebaRevision(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "Equipo: $etiquetaEquipo | Estado: ${prueba.estadoProtocolo}",
+                text = "Equipo: $etiquetaEquipo | Estado: $estadoTexto",
                 style = MaterialTheme.typography.bodySmall
             )
+            textoEmpresa?.let { empresa ->
+                Text(
+                    text = "Empresa: $empresa",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Text(
                 text = "Fecha: ${prueba.fechaHora} | Técnico: $etiquetaTecnico",
                 style = MaterialTheme.typography.bodySmall,
@@ -269,7 +293,7 @@ private fun TarjetaPruebaRevision(
                 OutlinedButton(onClick = onRevisar) {
                     Text("Ver / Revisar")
                 }
-                if (esIngeniero && prueba.estadoProtocolo == "PENDIENTE_APROBACION") {
+                if (esIngeniero && estadoTexto == "PENDIENTE_APROBACION") {
                     Button(onClick = onAprobarDirecto) {
                         Text("Aprobar")
                     }

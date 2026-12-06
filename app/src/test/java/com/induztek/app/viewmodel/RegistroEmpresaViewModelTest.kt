@@ -98,4 +98,59 @@ class RegistroEmpresaViewModelTest {
         assertNull(estado.errorComuna)
         assertFalse(estado.registroExitoso)
     }
+
+
+
+    @Test
+    fun onRegistrar_correoNovalido_muestraError(){
+        viewModel.onCorreoCambia("contacto@andina")
+        viewModel.onRegistrar()
+        val estado = viewModel.uiState.value
+        assertEquals("Ingrese un correo válido (ej: contacto@empresa.cl)", estado.errorCorreo)
+        assertFalse(estado.registroExitoso)
+
+    }
+
+    @Test
+    fun onRegistrar_correVacio_nombreVacio_MuestraError(){
+        //preparo nada porque ya son campos vacios
+
+
+        viewModel.onRegistrar()
+
+        val resultado = viewModel.uiState.value
+
+        assertEquals("El correo corporativo es obligatorio", resultado.errorCorreo)
+        assertEquals("El nombre de contacto es obligatorio", resultado.errorContacto)
+        assertFalse(resultado.registroExitoso)
+    }
+
+
+
+
+    @Test
+    fun onRegionCambia_cuandoHabiaComunaYErrores_limpiaComunaYErrores() {
+        // 1. Preparar (Arrange): primero la región, luego la comuna, y provocamos errores
+        viewModel.onRegionCambia("Antofagasta")
+        viewModel.onComunaCambia("Calama")
+        viewModel.onRegistrar()
+
+        // 2. Ejecutar (Act): cambiamos a una nueva región
+        viewModel.onRegionCambia("Valparaíso")
+
+        // 3. Verificar (Assert): nueva región, comuna vacía y errores en null
+        val resultado = viewModel.uiState.value
+
+        assertEquals("Valparaíso", resultado.region)
+        assertEquals("", resultado.comuna)
+        assertNull(resultado.errorRegion)
+        assertNull(resultado.errorComuna)
+    }
+
+
+
+
+
+
+
 }

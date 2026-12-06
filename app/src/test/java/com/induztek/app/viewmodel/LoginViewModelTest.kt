@@ -51,4 +51,32 @@
 
             assertTrue(viewModel.uiState.value.contrasenaVisible)
         }
+
+        @Test
+        fun onIniciarSesion_CorreoVacio_MuestraError(){
+            viewModel.onContrasenaCambia("123456789")
+
+            viewModel.onIniciarSesion {  }
+
+            val resultado = viewModel.uiState.value
+
+            assertEquals("El correo es obligatorio", resultado.errorCorreo)
+            assertNull(resultado.errorContrasena)
+        }
+
+        @Test
+        fun onIniciarSesion_CorreoYClave_funcionan(){
+            viewModel.onCorreoCambia("mgodoy@induztek.ejemplo")
+            viewModel.onContrasenaCambia("123456789")
+
+            viewModel.onIniciarSesion {  }
+
+            val resultado = viewModel.uiState.value
+
+            assertEquals("mgodoy@induztek.ejemplo", resultado.correo)
+            assertEquals("123456789", resultado.contrasena)
+            assertNull(resultado.errorCorreo)
+            assertNull(resultado.errorContrasena)
+        }
+
     }

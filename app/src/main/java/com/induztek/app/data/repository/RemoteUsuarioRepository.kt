@@ -25,11 +25,14 @@ class RemoteUsuarioRepository(
         llamar { api.listar() }.map { it.aUsuario() }
 
     override suspend fun eliminarUsuario(idUsuario: Long) =
-
         llamar { api.eliminar(idUsuario) }
-    override suspend fun deshabilitarUsuario(usuarioId: Long) {
 
+    override suspend fun deshabilitarUsuario(usuarioId: Long) {
         llamar { api.deshabilitar(usuarioId) }
+    }
+
+    override suspend fun activarUsuario(usuarioId: Long) {
+        llamar { api.activar(usuarioId) }
     }
 
     override suspend fun registrarUsuario(

@@ -6,7 +6,6 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.DELETE
 import retrofit2.http.PATCH
-import retrofit2.http.Query
 import retrofit2.http.Path
 
 interface AutenticacionApi {
@@ -46,6 +45,9 @@ interface AutenticacionApi {
 
     @PATCH("api/autenticacion/usuarios/{id}/deshabilitar")
     suspend fun deshabilitar(@Path(value = "id") id: Long)
+
+    @PATCH("api/autenticacion/usuarios/{id}/activar")
+    suspend fun activar(@Path(value = "id") id: Long)
 
     @PUT("api/autenticacion/{id}/primera-contrasena")
     suspend fun crearPrimeraContrasena(

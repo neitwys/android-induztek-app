@@ -67,4 +67,14 @@ class ListaYEliminarUsuariosViewModel(
             }
         }
     }
+
+    fun activar(usuario: Usuario) {
+        viewModelScope.launch {
+            try {
+                usuarioRepository.activarUsuario(usuario.id)
+                recargar()
+            } catch (_: Exception) {
+            }
+        }
+    }
 }

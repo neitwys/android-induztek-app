@@ -15,7 +15,7 @@ class InduztekDbHelper(context: Context) :
 
     companion object {
         private const val NOMBRE_DB = "induztek.db"
-        private const val VERSION_DB = 11
+        private const val VERSION_DB = 12
 
         //----------------- TABLA ROLES -----------------//
         private const val TABLA_ROLES = "roles"
@@ -38,11 +38,12 @@ class InduztekDbHelper(context: Context) :
         private const val USU_NOMBRE = "nombre"
         private const val USU_CORREO = "correo"
         private const val USU_CONTRASENA = "contrasena"
-        private const val USU_ROL = "id_rol"    
+        private const val USU_ROL = "id_rol"
         private const val USU_TIPO_PREGUNTA = "tipo_pregunta_clave"
         private const val USU_RESPUESTA_PREGUNTA = "respuesta_pregunta_clave"
         private const val USU_FOTO_PERFIL = "foto_perfil"
         private const val USU_EMPRESA_ID_FK = "id_empresa_fk"
+        private const val USU_ACTIVO = "activo"
 
         //----------------- TABLA INSTALACIONES -----------------//
         private const val TABLA_INSTALACIONES = "instalaciones"
@@ -75,8 +76,6 @@ class InduztekDbHelper(context: Context) :
         private const val PROT_FOTO_URI = "foto_uri"
         private const val PROT_LATITUD = "latitud"
         private const val PROT_LONGITUD = "longitud"
-
-        private const val USU_ACTIVO = "activo"
 
         //----------------- CREACION TABLAS -----------------//
         private const val SQL_CREAR_ROLES =
@@ -158,6 +157,7 @@ class InduztekDbHelper(context: Context) :
                     "('Andrea Contreras Silva', 'acontreras@induztek.ejemplo', '${SeguridadUtils.hashSHA256("987654321")}', NULL, 2, 2, 'los prisioneros'), " +
                     "('Ricardo Espinoza Lagos', 'respinoza@induztek.ejemplo', '${SeguridadUtils.hashSHA256("135792468")}', NULL, 3, 3, 'azul'), " +
                     "('Marcela Fuentes Rojas', 'mfuentes@envpacifico.ejemplo', '${SeguridadUtils.hashSHA256("246813579")}', 1, 4, 1, 'cachupin')"
+
         private const val SQL_PRECARGAR_INSTALACIONES =
             "INSERT INTO $TABLA_INSTALACIONES ($INST_NOMBRE, $INST_UBICACION, $INST_COMUNA, $INST_REGION, $INST_OBS, $INST_EMPRESA_ID_FK) VALUES " +
                     "('Planta Lampa', 'Ruta 5 Norte Km 28', 'Lampa', 'Metropolitana', 'Requiere inducción previa', 1)"
@@ -270,6 +270,7 @@ class InduztekDbHelper(context: Context) :
             TABLA_USUARIOS, valores, "$USU_ID = ?", arrayOf(idUsuario.toString())
         )
     }
+
     fun eliminarUsuario(id: Long): Int {
         return writableDatabase.delete(TABLA_USUARIOS, "$USU_ID = ?", arrayOf(id.toString()))
     }
@@ -355,15 +356,30 @@ class InduztekDbHelper(context: Context) :
     //----------------- EQUIPOS Y PROTOCOLOS -----------------//
     fun listarEquipos(): List<Equipo> {
         val lista = mutableListOf<Equipo>()
-        val sql = "SELECT $EQ_ID, $EQ_CODIGO, $EQ_TIPO, $EQ_INST_ID FROM $TABLA_EQUIPOS ORDER BY $EQ_CODIGO"
+        val sql = """
+            SELECT e.$EQ_ID, e.$EQ_CODIGO, e.$EQ_TIPO, e.$EQ_INST_ID,
+                   i.$INST_EMPRESA_ID_FK AS empresa_id,
+                   emp.$EMP_RAZON_SOCIAL AS nombre_empresa
+            FROM $TABLA_EQUIPOS e
+            LEFT JOIN $TABLA_INSTALACIONES i ON e.$EQ_INST_ID = i.$INST_ID
+            LEFT JOIN $TABLA_EMPRESAS_CLIENTES emp ON i.$INST_EMPRESA_ID_FK = emp.$EMP_ID
+            ORDER BY e.$EQ_CODIGO
+        """.trimIndent()
+
         readableDatabase.rawQuery(sql, null).use { cursor ->
             while (cursor.moveToNext()) {
+                val idxEmpId = cursor.getColumnIndex("empresa_id")
+                val empresaId = if (idxEmpId != -1 && !cursor.isNull(idxEmpId)) cursor.getLong(idxEmpId) else null
+                val nombreEmpresa = cursor.getString(cursor.getColumnIndexOrThrow("nombre_empresa")) ?: ""
+
                 lista.add(
                     Equipo(
                         idEquipo = cursor.getLong(cursor.getColumnIndexOrThrow(EQ_ID)),
                         codigoEquipo = cursor.getString(cursor.getColumnIndexOrThrow(EQ_CODIGO)),
                         tipoEquipo = cursor.getString(cursor.getColumnIndexOrThrow(EQ_TIPO)),
-                        idInstalacion = cursor.getLong(cursor.getColumnIndexOrThrow(EQ_INST_ID))
+                        idInstalacion = cursor.getLong(cursor.getColumnIndexOrThrow(EQ_INST_ID)),
+                        empresaId = empresaId,
+                        nombreEmpresa = nombreEmpresa
                     )
                 )
             }
@@ -406,12 +422,15 @@ class InduztekDbHelper(context: Context) :
 
         val sql = """
             SELECT p.$PROT_ID, p.$PROT_EQ_ID, e.$EQ_CODIGO, e.$EQ_TIPO,
+                   i.$INST_EMPRESA_ID_FK AS empresa_id,
+                   emp.$EMP_RAZON_SOCIAL AS nombre_empresa,
                    p.$PROT_USU_ID, u.$USU_NOMBRE, p.$PROT_FECHA, p.$PROT_TIPO,
                    p.$PROT_MEDICION, p.$PROT_RESULTADO, p.$PROT_ESTADO, p.$PROT_OBS,
                    p.$PROT_FOTO_URI, p.$PROT_LATITUD, p.$PROT_LONGITUD
             FROM $TABLA_PROTOCOLOS p
             INNER JOIN $TABLA_EQUIPOS e ON p.$PROT_EQ_ID = e.$EQ_ID
             INNER JOIN $TABLA_INSTALACIONES i ON e.$EQ_INST_ID = i.$INST_ID
+            LEFT JOIN $TABLA_EMPRESAS_CLIENTES emp ON i.$INST_EMPRESA_ID_FK = emp.$EMP_ID
             INNER JOIN $TABLA_USUARIOS u ON p.$PROT_USU_ID = u.$USU_ID
             WHERE $whereClause
             ORDER BY p.$PROT_ID DESC
@@ -419,12 +438,18 @@ class InduztekDbHelper(context: Context) :
 
         readableDatabase.rawQuery(sql, argumentos.toTypedArray()).use { cursor ->
             while (cursor.moveToNext()) {
+                val idxEmpId = cursor.getColumnIndex("empresa_id")
+                val empresaId = if (idxEmpId != -1 && !cursor.isNull(idxEmpId)) cursor.getLong(idxEmpId) else null
+                val nombreEmpresa = cursor.getString(cursor.getColumnIndexOrThrow("nombre_empresa")) ?: ""
+
                 lista.add(
                     ProtocoloPrueba(
                         idProtocolo = cursor.getLong(cursor.getColumnIndexOrThrow(PROT_ID)),
                         idEquipo = cursor.getLong(cursor.getColumnIndexOrThrow(PROT_EQ_ID)),
                         codigoEquipo = cursor.getString(cursor.getColumnIndexOrThrow(EQ_CODIGO)),
                         tipoEquipo = cursor.getString(cursor.getColumnIndexOrThrow(EQ_TIPO)),
+                        empresaId = empresaId,
+                        nombreEmpresa = nombreEmpresa,
                         idUsuarioTecnico = cursor.getLong(cursor.getColumnIndexOrThrow(PROT_USU_ID)),
                         nombreTecnico = cursor.getString(cursor.getColumnIndexOrThrow(USU_NOMBRE)),
                         fechaHora = cursor.getString(cursor.getColumnIndexOrThrow(PROT_FECHA)),
@@ -483,6 +508,7 @@ class InduztekDbHelper(context: Context) :
             fotoPerfilPath = fotoPath
         )
     }
+
     fun actualizarDatosUsuario(idUsuario: Long, nombre: String, correo: String): Boolean {
         return try {
             val valores = ContentValues().apply {
@@ -502,8 +528,6 @@ class InduztekDbHelper(context: Context) :
     }
 }
 
-
-// Data class para listar empresas junto con sus instalaciones
 data class EmpresaConInstalacion(
     val id: Long,
     val razonSocial: String,

@@ -165,7 +165,7 @@ class RevisionPruebasViewModel(
     }
 
     private fun construirObservacionRevision(
-        observacionOriginal: String,
+        observacionOriginal: String?,
         accion: String,
         motivo: String?
     ): String {
@@ -174,10 +174,11 @@ class RevisionPruebasViewModel(
         } else {
             "[$accion - Motivo: $motivo]"
         }
-        return if (observacionOriginal.isBlank()) {
+        val original = observacionOriginal.orEmpty()
+        return if (original.isBlank()) {
             notaRevision
         } else {
-            "$observacionOriginal\n$notaRevision"
+            "$original\n$notaRevision"
         }
     }
 }

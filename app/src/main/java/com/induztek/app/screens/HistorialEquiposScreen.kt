@@ -137,7 +137,13 @@ fun TarjetaProtocoloItem(
     protocolo: ProtocoloPrueba,
     modifier: Modifier = Modifier
 ) {
-    val esAprobado = protocolo.resultado == "APROBADO"
+    val textoResultado = protocolo.resultado.orEmpty().ifBlank { "PENDIENTE" }
+    val esAprobado = textoResultado.equals("APROBADO", ignoreCase = true)
+    val textoEmpresa = when {
+        !protocolo.nombreEmpresa.isNullOrBlank() -> protocolo.nombreEmpresa
+        protocolo.empresaId != null -> "Empresa #${protocolo.empresaId}"
+        else -> null
+    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -155,16 +161,24 @@ fun TarjetaProtocoloItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${protocolo.codigoEquipo} (${protocolo.tipoEquipo})",
+                    text = "${protocolo.codigoEquipo.orEmpty()} (${protocolo.tipoEquipo.orEmpty()})",
                     style = MaterialTheme.typography.titleMedium
                 )
                 SuggestionChip(
                     onClick = {},
-                    label = { Text(protocolo.resultado) },
+                    label = { Text(textoResultado) },
                     colors = SuggestionChipDefaults.suggestionChipColors(
                         containerColor = if (esAprobado) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
                         labelColor = if (esAprobado) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
                     )
+                )
+            }
+
+            textoEmpresa?.let { empresa ->
+                Text(
+                    text = "Empresa: $empresa",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -178,7 +192,7 @@ fun TarjetaProtocoloItem(
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Técnico: ${protocolo.nombreTecnico}",
+                text = "Técnico: ${protocolo.nombreTecnico.orEmpty()}",
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
@@ -186,12 +200,12 @@ fun TarjetaProtocoloItem(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                text = "Estado: ${protocolo.estadoProtocolo}",
+                text = "Estado: ${protocolo.estadoProtocolo.orEmpty()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary
             )
 
-            if (protocolo.observaciones.isNotBlank()) {
+            if (!protocolo.observaciones.isNullOrBlank()) {
                 Text(
                     text = "Obs: ${protocolo.observaciones}",
                     style = MaterialTheme.typography.bodySmall

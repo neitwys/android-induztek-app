@@ -156,6 +156,8 @@ class RegistroPruebaViewModel(
             idEquipo = estado.idEquipoSeleccionado,
             codigoEquipo = equipoSeleccionado?.codigoEquipo.orEmpty(),
             tipoEquipo = equipoSeleccionado?.tipoEquipo.orEmpty(),
+            empresaId = equipoSeleccionado?.empresaId,
+            nombreEmpresa = equipoSeleccionado?.nombreEmpresa.orEmpty(),
             idUsuarioTecnico = idUsuarioTecnico,
             fechaHora = fechaActual,
             tipoPrueba = estado.tipoPrueba.trim(),

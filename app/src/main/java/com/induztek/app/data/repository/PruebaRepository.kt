@@ -86,8 +86,9 @@ class RemotePruebaRepository(
                 if (empresaIdFiltro == null) {
                     remotos
                 } else {
+                    val remotosFiltrados = remotos.filter { it.empresaId == empresaIdFiltro }
                     val localesFiltrados = dbHelper.obtenerProtocolosPorEquipo(codigoEquipo, empresaIdFiltro)
-                    remotos.ifEmpty { localesFiltrados }
+                    remotosFiltrados.ifEmpty { localesFiltrados }
                 }
             } else {
                 dbHelper.obtenerProtocolosPorEquipo(codigoEquipo, empresaIdFiltro)
@@ -115,8 +116,8 @@ class RemotePruebaRepository(
     override fun actualizarProtocolo(protocolo: ProtocoloPrueba): Boolean = runBlocking {
         try {
             val idIngeniero = protocolo.idUsuarioIngeniero ?: 1L
-            val estado = protocolo.estadoProtocolo.uppercase()
-            val resultado = protocolo.resultado.uppercase()
+            val estado = protocolo.estadoProtocolo.orEmpty().uppercase()
+            val resultado = protocolo.resultado.orEmpty().uppercase()
 
             val response = when {
                 estado == "APROBADA" || resultado == "APROBADO" -> {
@@ -124,7 +125,7 @@ class RemotePruebaRepository(
                 }
                 estado == "RECHAZADA" || resultado == "RECHAZADO" -> {
                     val motivo = protocolo.motivoRechazo?.takeIf { it.isNotBlank() }
-                        ?: protocolo.observaciones.takeIf { it.isNotBlank() }
+                        ?: protocolo.observaciones?.takeIf { it.isNotBlank() }
                         ?: "Rechazado por ingeniero"
                     api.rechazarPrueba(
                         id = protocolo.idProtocolo,

@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.induztek.app.data.SesionPreferencias
 import com.induztek.app.data.repository.RemoteUsuarioRepository
+import com.induztek.app.model.Rol
 import com.induztek.app.model.Usuario
 import com.induztek.app.screens.CrearContrasenaScreen
 import com.induztek.app.screens.HistorialEquiposScreen
@@ -207,17 +208,22 @@ fun AppNavegacion(
 
         // 6.1 Revisión y Aprobación/Rechazo de Pruebas (Ingeniero y Jefe Técnico)
         composable("revision_pruebas") {
-            val puedeRevisar = usuarioActual?.rolId == 2L || usuarioActual?.rolId == 3L
+            val puedeResolverPruebas = usuarioActual?.rolId == Rol.ID_INGENIERO ||
+                    usuarioActual?.rolId == Rol.ID_JEFE
             RevisionPruebasScreen(
-                idUsuarioIngeniero = usuarioActual?.id ?: 1L,
-                esIngeniero = puedeRevisar,
+                idUsuarioIngeniero = usuarioActual?.id ?: 0L,
+                esIngeniero = puedeResolverPruebas,
                 onVolver = { navController.popBackStack() }
             )
         }
 
-        // 7. Historial y Consulta de Equipos (filtrado por empresa si rolId == 4)
+        // 7. Historial y Consulta de Equipos (filtrado por empresa si rolId == ID_REPRESENTANTE_EMPRESA)
         composable(Ruta.HistorialEquipos.ruta) {
-            val filtroEmpresa = if (usuarioActual?.rolId == 4L) usuarioActual?.empresaId else null
+            val filtroEmpresa = if (usuarioActual?.rolId == Rol.ID_REPRESENTANTE_EMPRESA) {
+                usuarioActual?.empresaId
+            } else {
+                null
+            }
             HistorialEquiposScreen(
                 empresaIdFiltro = filtroEmpresa,
                 onVolver = { navController.popBackStack() }

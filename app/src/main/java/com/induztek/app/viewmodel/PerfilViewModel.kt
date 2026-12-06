@@ -106,15 +106,21 @@ class PerfilViewModel(
         val estado = _uiState.value
         val usuarioActual = estado.usuario ?: return
 
+        val nombreLimpio = estado.nombreEditado.trim()
+        val correoLimpio = estado.correoEditado.trim()
+        val patronNombre = Regex("^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\\s]+$")
+
         val errorNombre = when {
-            estado.nombreEditado.isBlank() -> "El nombre es obligatorio"
-            estado.nombreEditado.trim().length < 3 -> "Mínimo 3 caracteres"
+            nombreLimpio.isEmpty() -> "El nombre es obligatorio"
+            nombreLimpio.length < 3 -> "Mínimo 3 caracteres"
+            nombreLimpio.length > 80 -> "Máximo 80 caracteres"
+            !patronNombre.matches(nombreLimpio) -> "El nombre solo puede contener letras y espacios"
             else -> null
         }
 
         val errorCorreo = when {
-            estado.correoEditado.isBlank() -> "El correo es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(estado.correoEditado.trim()).matches() -> "Correo electrónico inválido"
+            correoLimpio.isEmpty() -> "El correo es obligatorio"
+            !Patterns.EMAIL_ADDRESS.matcher(correoLimpio).matches() -> "Correo electrónico inválido"
             else -> null
         }
 
@@ -127,8 +133,8 @@ class PerfilViewModel(
             try {
                 val usuarioActualizado = usuarioRepository.actualizarDatosPerfil(
                     idUsuario = usuarioActual.id,
-                    nombre = estado.nombreEditado,
-                    correo = estado.correoEditado
+                    nombre = nombreLimpio,
+                    correo = correoLimpio
                 )
                 _uiState.update {
                     it.copy(

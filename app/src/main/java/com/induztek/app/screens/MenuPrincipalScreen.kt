@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.induztek.app.R
 import com.induztek.app.model.MenuPrincipalUiState
+import com.induztek.app.model.Rol
 import com.induztek.app.model.Usuario
 import com.induztek.app.ui.components.TarjetaSeccion
 import com.induztek.app.ui.theme.Dimens
@@ -87,7 +88,7 @@ fun MenuPrincipalScreen(
 @Composable
 fun MenuPrincipalContent(
     uiState: MenuPrincipalUiState,
-    rolId: Long = 1L,
+    rolId: Long = Rol.ID_TECNICO,
     modoTemaActual: ModoTema = ModoTema.SISTEMA,
     onCambiarTema: (ModoTema) -> Unit = {},
     onNavegarPerfil: () -> Unit = {},
@@ -104,11 +105,11 @@ fun MenuPrincipalContent(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    val esClienteExterno = rolId == 4L
-    val puedeGestionarEmpresas = rolId == 2L || rolId == 3L
-    val esJefeTecnico = rolId == 3L
-    val puedeRegistrarPruebas = rolId == 1L || rolId == 2L
-    val puedeRevisarPruebas = rolId == 2L || rolId == 3L
+    val esRepresentanteEmpresa = rolId == Rol.ID_REPRESENTANTE_EMPRESA
+    val puedeGestionarEmpresas = rolId == Rol.ID_INGENIERO || rolId == Rol.ID_JEFE
+    val esJefeTecnico = rolId == Rol.ID_JEFE
+    val puedeRegistrarPruebas = rolId == Rol.ID_TECNICO || rolId == Rol.ID_INGENIERO
+    val puedeRevisarPruebas = rolId == Rol.ID_INGENIERO || rolId == Rol.ID_JEFE
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -330,7 +331,7 @@ fun MenuPrincipalContent(
                 TarjetaSeccion(titulo = "Módulo Pruebas en Terreno (Induztek)") {
                     Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
                         Text(
-                            text = if (esClienteExterno) {
+                            text = if (esRepresentanteEmpresa) {
                                 "Consulta de Protocolos e Historial"
                             } else {
                                 "Protocolos y Certificaciones"
@@ -338,12 +339,21 @@ fun MenuPrincipalContent(
                             style = MaterialTheme.typography.bodyLarge
                         )
 
-                        if (!esClienteExterno) {
+                        if (puedeRegistrarPruebas) {
                             Button(
                                 onClick = onNavegarRegistroPrueba,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Registrar Prueba (Cámara & GPS)")
+                            }
+                        }
+
+                        if (puedeRevisarPruebas) {
+                            OutlinedButton(
+                                onClick = onNavegarRevisionPruebas,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Revisar Pruebas")
                             }
                         }
 

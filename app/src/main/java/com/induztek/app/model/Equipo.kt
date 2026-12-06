@@ -2,7 +2,9 @@ package com.induztek.app.model
 
 data class Equipo(
     val idEquipo: Long = 0,
-    val codigoEquipo: String, // Ej: "TR-001"
-    val tipoEquipo: String,   // Ej: "Transformador", "Relé", "Celda", "Cable"
-    val idInstalacion: Long
+    val codigoEquipo: String,
+    val tipoEquipo: String,
+    val idInstalacion: Long,
+    val empresaId: Long? = null,
+    val nombreEmpresa: String? = null
 )

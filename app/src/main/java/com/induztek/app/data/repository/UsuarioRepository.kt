@@ -8,6 +8,7 @@ interface UsuarioRepository {
     suspend fun eliminarUsuario(idUsuario: Long)
 
     suspend fun deshabilitarUsuario(usuarioId: Long)
+    suspend fun activarUsuario(usuarioId: Long)
     suspend fun registrarUsuario(
         nombre: String,
         correo: String,
