@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
+import com.induztek.app.utils.ValidacionUtils
 class CrearContrasenaViewModel(
     private val usuarioRepository: UsuarioRepository = RemoteUsuarioRepository()
 ) : ViewModel() {
@@ -33,11 +33,7 @@ class CrearContrasenaViewModel(
     fun onGuardarContrasena(idUsuario: Long, onExito: () -> Unit) {
         val estado = _uiState.value
 
-        val errorContrasena = when {
-            estado.nuevaContrasena.isBlank() -> "La contraseña es obligatoria"
-            estado.nuevaContrasena.length < 8 -> "La contraseña debe tener mínimo 8 caracteres"
-            else -> null
-        }
+        val errorContrasena = ValidacionUtils.validarContrasena(estado.nuevaContrasena)
 
         val errorConfirmar = when {
             estado.confirmarContrasena.isBlank() -> "Debes confirmar tu contraseña"

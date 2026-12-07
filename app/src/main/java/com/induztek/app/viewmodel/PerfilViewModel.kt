@@ -13,6 +13,7 @@ import com.induztek.app.data.repository.UsuarioRepository
 import com.induztek.app.model.PerfilUiState
 import com.induztek.app.model.Usuario
 import com.induztek.app.utils.ConvertidorImagenUtils
+import com.induztek.app.utils.ValidacionUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -193,9 +194,12 @@ class PerfilViewModel(
         val errorActual = if (estado.claveActual.isBlank()) "Ingrese su contraseña actual" else null
         val errorNueva = when {
             estado.claveNueva.isBlank() -> "Ingrese la nueva contraseña"
-            estado.claveNueva.trim().length < 8 -> "Mínimo 8 caracteres"
-            estado.claveNueva == estado.claveActual -> "La nueva clave debe ser distinta a la actual"
-            else -> null
+            estado.claveNueva.trim() == estado.claveActual.trim() ->
+                "La nueva clave debe ser distinta a la actual"
+            else -> ValidacionUtils.validarContrasena(
+                estado.claveNueva,
+                "La nueva contraseña"
+            )
         }
         val errorConfirmar = when {
             estado.confirmarClaveNueva.isBlank() -> "Confirme la nueva contraseña"

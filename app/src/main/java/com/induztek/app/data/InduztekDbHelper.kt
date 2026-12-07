@@ -359,6 +359,7 @@ class InduztekDbHelper(context: Context) :
         val sql = """
             SELECT e.$EQ_ID, e.$EQ_CODIGO, e.$EQ_TIPO, e.$EQ_INST_ID,
                    i.$INST_EMPRESA_ID_FK AS empresa_id,
+                   i.$INST_NOMBRE AS nombre_instalacion,
                    emp.$EMP_RAZON_SOCIAL AS nombre_empresa
             FROM $TABLA_EQUIPOS e
             LEFT JOIN $TABLA_INSTALACIONES i ON e.$EQ_INST_ID = i.$INST_ID
@@ -371,6 +372,8 @@ class InduztekDbHelper(context: Context) :
                 val idxEmpId = cursor.getColumnIndex("empresa_id")
                 val empresaId = if (idxEmpId != -1 && !cursor.isNull(idxEmpId)) cursor.getLong(idxEmpId) else null
                 val nombreEmpresa = cursor.getString(cursor.getColumnIndexOrThrow("nombre_empresa")) ?: ""
+                val nombreInstalacion =cursor.getString(cursor.getColumnIndexOrThrow("nombre_instalacion")) ?: ""
+
 
                 lista.add(
                     Equipo(
@@ -379,7 +382,8 @@ class InduztekDbHelper(context: Context) :
                         tipoEquipo = cursor.getString(cursor.getColumnIndexOrThrow(EQ_TIPO)),
                         idInstalacion = cursor.getLong(cursor.getColumnIndexOrThrow(EQ_INST_ID)),
                         empresaId = empresaId,
-                        nombreEmpresa = nombreEmpresa
+                        nombreEmpresa = nombreEmpresa,
+                        nombreInstalacion = nombreInstalacion
                     )
                 )
             }

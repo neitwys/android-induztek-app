@@ -6,5 +6,6 @@ data class Equipo(
     val tipoEquipo: String,
     val idInstalacion: Long,
     val empresaId: Long? = null,
-    val nombreEmpresa: String? = null
+    val nombreEmpresa: String? = null,
+    val nombreInstalacion: String? = null
 )

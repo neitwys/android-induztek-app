@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
+import com.induztek.app.utils.ValidacionUtils
 data class RecuperarContrasenaUiState(
     val correo: String = "",
     val codigoEnviado: Boolean = false,
@@ -90,8 +90,13 @@ class RecuperarContrasenaViewModel(
             _uiState.update { it.copy(mensajeError = "Ingrese el código de 6 dígitos enviado a su correo.") }
             return
         }
-        if (estado.nuevaContrasena.trim().length < 8) {
-            _uiState.update { it.copy(mensajeError = "La nueva contraseña debe tener al menos 8 caracteres.") }
+
+        val errorContrasena = ValidacionUtils.validarContrasena(
+            estado.nuevaContrasena,
+            "La nueva contraseña"
+        )
+        if (errorContrasena != null) {
+            _uiState.update { it.copy(mensajeError = errorContrasena) }
             return
         }
 

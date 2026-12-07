@@ -91,4 +91,25 @@ object ValidacionUtils {
 
         return null
     }
+
+    fun validarContrasena(
+        contrasena: String,
+        nombreCampo: String = "La contraseña"
+    ): String? {
+        val valor = contrasena.trim()
+
+        return when {
+            valor.isBlank() -> "$nombreCampo es obligatoria"
+            valor.length < 8 -> "$nombreCampo debe tener mínimo 8 caracteres"
+            !valor.any { it.isUpperCase() } ->
+                "$nombreCampo debe incluir al menos una mayúscula."
+            !valor.any { it.isLowerCase() } ->
+                "$nombreCampo debe incluir al menos una minúscula."
+            !valor.any { it.isDigit() } ->
+                "$nombreCampo debe incluir al menos un número."
+            !valor.any { !it.isLetterOrDigit() && !it.isWhitespace() } ->
+                "$nombreCampo debe incluir al menos un símbolo."
+            else -> null
+        }
+    }
 }

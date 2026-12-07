@@ -224,7 +224,13 @@ fun RegistroPruebaScreen(
                         ) {
                             uiState.listaEquipos.forEach { eq ->
                                 DropdownMenuItem(
-                                    text = { Text("${eq.codigoEquipo} (${eq.tipoEquipo})") },
+                                    text = {
+                                        Column {
+                                            Text("${eq.codigoEquipo} (${eq.tipoEquipo})")
+                                            Text("Empresa: ${eq.nombreEmpresa?.takeIf { it.isNotBlank() } ?: "Sin empresa"}")
+                                            Text("Instalación: ${eq.nombreInstalacion?.takeIf { it.isNotBlank() } ?: "Sin instalación"}")
+                                        }
+                                    },
                                     onClick = {
                                         viewModel.onEquipoSeleccionado(eq.idEquipo)
                                         menuEquiposDesplegado = false
