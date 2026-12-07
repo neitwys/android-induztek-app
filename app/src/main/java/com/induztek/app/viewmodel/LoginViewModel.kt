@@ -1,7 +1,6 @@
 package com.induztek.app.viewmodel
 
 import android.app.Application
-import android.util.Patterns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.induztek.app.data.repository.AuthRepository
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.induztek.app.utils.ValidacionUtils
 
 class LoginViewModel(
     application: Application,
@@ -44,7 +44,7 @@ class LoginViewModel(
 
         val errorCorreo = when {
             estado.correo.isBlank() -> "El correo es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(estado.correo).matches() -> "Ingrese un correo válido"
+            !ValidacionUtils.esCorreoValido(estado.correo) -> "Ingrese un correo válido"
             else -> null
         }
         val errorContrasena = when {

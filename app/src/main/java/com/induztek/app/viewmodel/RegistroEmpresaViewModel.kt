@@ -1,7 +1,6 @@
 package com.induztek.app.viewmodel
 
 import android.app.Application
-import android.util.Patterns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.induztek.app.data.repository.EmpresaRepository
@@ -109,7 +108,8 @@ class RegistroEmpresaViewModel(
 
     private fun validarCorreo(valor: String): String? = when {
         valor.isBlank() -> "El correo corporativo es obligatorio"
-        !Patterns.EMAIL_ADDRESS.matcher(valor.trim()).matches() -> "Ingrese un correo válido (ej: contacto@empresa.cl)"
+        !ValidacionUtils.esCorreoValido(valor) ->
+            "Ingrese un correo válido (ej: contacto@empresa.cl)"
         else -> null
     }
 

@@ -50,7 +50,7 @@ class RecuperarContrasenaViewModelTest {
         viewModel.restablecerContrasena()
 
         assertEquals(
-            "La nueva contraseña debe tener al menos 8 caracteres.", viewModel.uiState.value.mensajeError)
+            "La nueva contraseña debe tener mínimo 8 caracteres", viewModel.uiState.value.mensajeError)
     }
 
     @Test

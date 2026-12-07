@@ -65,18 +65,19 @@
         }
 
         @Test
-        fun onIniciarSesion_CorreoYClave_funcionan(){
+        fun onIniciarSesion_correoValidoYClaveCorta_muestraErrorDeContrasena() {
             viewModel.onCorreoCambia("mgodoy@induztek.ejemplo")
-            viewModel.onContrasenaCambia("123456789")
+            viewModel.onContrasenaCambia("1234")
 
-            viewModel.onIniciarSesion {  }
+            viewModel.onIniciarSesion { }
 
             val resultado = viewModel.uiState.value
 
-            assertEquals("mgodoy@induztek.ejemplo", resultado.correo)
-            assertEquals("123456789", resultado.contrasena)
             assertNull(resultado.errorCorreo)
-            assertNull(resultado.errorContrasena)
+            assertEquals(
+                "La contraseña debe tener mínimo 8 caracteres",
+                resultado.errorContrasena
+            )
         }
 
     }

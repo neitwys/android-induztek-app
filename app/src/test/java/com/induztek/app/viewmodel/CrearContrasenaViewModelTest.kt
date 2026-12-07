@@ -34,8 +34,8 @@ class CrearContrasenaViewModelTest {
 
     @Test
     fun onGuardarContrasena_contrasenasNoCoinciden_muestraErrorConfirmar() {
-        viewModel.onContrasenaCambia("clave1234")
-        viewModel.onConfirmarContrasenaCambia("otra1234")
+        viewModel.onContrasenaCambia("Clave1234!")
+        viewModel.onConfirmarContrasenaCambia("Otra1234!")
 
         viewModel.onGuardarContrasena(1L) { }
 
@@ -47,7 +47,7 @@ class CrearContrasenaViewModelTest {
     fun onContrasenaCambia_despuesError_limpiaErrorContrasena() {
         viewModel.onGuardarContrasena(1L) { }
 
-        viewModel.onContrasenaCambia("clave1234")
+        viewModel.onContrasenaCambia("Clave1234!")
 
         assertNull(viewModel.uiState.value.errorContrasena)
         assertEquals("Debes confirmar tu contraseña", viewModel.uiState.value.errorConfirmar)
@@ -57,7 +57,7 @@ class CrearContrasenaViewModelTest {
     fun onConfirmarContrasenaCambia_despuesError_limpiaErrorConfirmar() {
         viewModel.onGuardarContrasena(1L) { }
 
-        viewModel.onConfirmarContrasenaCambia("clave1234")
+        viewModel.onConfirmarContrasenaCambia("Otra1234!")
 
         assertNull(viewModel.uiState.value.errorConfirmar)
     }
